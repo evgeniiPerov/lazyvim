@@ -16,9 +16,9 @@ Built on **LazyVim**. Official docs: https://lazyvim.github.io/. nvim **0.12.x**
   - `options.lua` — `vim.opt`/`vim.o` (incl. `vim.g.autoformat = false`).
   - `keymaps.lua` — custom keybindings (all `vim.keymap.set` with `desc`).
   - `autocmds.lua` — formatting-on-save (conform), `.env` filetype handling, **big-file LSP degrade**.
-- `lua/plugins/` — one spec per file (35 specs).
+- `lua/plugins/` — one spec per file (38 specs).
 - `lazy-lock.json` — version lockfile.
-- `lazyvim.json` — LazyVim extras: `ai.claudecode`, `dap.core`, `editor.neo-tree`, `editor.harpoon2`, `lang.json`, `lang.python`.
+- `lazyvim.json` — LazyVim extras: `ai.claudecode`, `dap.core`, `editor.neo-tree`, `editor.harpoon2`, `lang.docker`, `lang.json`, `lang.python`, `lang.sql`, `lang.toml`, `lang.yaml`.
 
 To add a plugin: new file in `lua/plugins/` returning a spec table. Disable a plugin: `enabled = false`.
 
@@ -37,6 +37,12 @@ To add a plugin: new file in `lua/plugins/` returning a spec table. Disable a pl
 | Scrolling | **neoscroll** (animation) + snacks scroll disabled + nvim-scrollview (scrollbar) | Three scroll-related specs are complementary, NOT conflicting. |
 | Markdown | **render-markdown.nvim** (in-buffer) + **snacks.image** (inline images/math) | `ft = markdown`, toggle `<leader>uM`. Images via Kitty graphics protocol (ghostty). `3rd/image.nvim` removed 2026-08-29: its `integrations = {}` override killed the markdown integration outright, and it needed a luarocks `magick` build. snacks.image needs only the `magick` CLI. Detection is an escape-sequence query, not `$TERM` — force with `SNACKS_GHOSTTY=1` if images stay blank. |
 | Big files | LSP semantic-tokens + inlay-hints disabled on buffers ≥5000 lines | `autocmds.lua`. vtsls `maxTsServerMemory = 8192`. Treesitter/LSP stay attached. See [[project_bigfile_lsp_lag]] memory. |
+| Root dir | `vim.g.root_spec = { "cwd" }` (`options.lua`) | Root = folder nvim was started in. Workspaces (oriflame, cms-craft) are ignore-all meta-repos with nested repos; git-root detection climbed out of POCs/scratch into the meta-repo. LSP servers keep their own roots. |
+| Neo-tree git status | Off when the start folder is git-ignored | `neo-tree.lua` runs `git check-ignore -q .` once at load. Inside a meta-repo every file reads as ignored (dimmed + ☑) — noise. Real repos keep it. `:cd` later doesn't re-check. |
+| C# / .NET | **roslyn.nvim** (Roslyn LSP, = VS Code C# Dev Kit), NOT the `lang.dotnet` extra (OmniSharp) | `lua/plugins/dotnet.lua`. Mason `roslyn` from the **Crashdummyy registry** (`mason.lua`) — official `roslyn-language-server` lags roslyn.nvim's minimum. `vim.lsp.config("roslyn")` lives in `init`, not `config`: the plugin starts the client on load, before `config` runs. Test lenses on → `<leader>cc` Run/Debug Test. Debug: netcoredbg (`coreclr` adapter). Razor via co-hosting. |
+| C# formatting | No format-on-save; `<leader>cf` = Roslyn + repo `.editorconfig` | No Oriflame repo uses csharpier; whole-file rewrites would pollute team diffs. |
+| SQL | `lang.sql` extra minus sqlfluff (`sql.lua`) | Oriflame SQL is T-SQL; sqlfluff defaults to ANSI → false diagnostics + format-on-save rewrites. dadbod kept. sqlfluff still gets installed by the extra (unused). |
+| PHP | Not set up yet | Needs `php` on PATH first (intelephense can't resolve stdlib without it), then `lang.php` extra (intelephense). |
 
 ## Code style
 
